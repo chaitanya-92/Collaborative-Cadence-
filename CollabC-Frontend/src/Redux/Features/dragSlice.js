@@ -1,3 +1,4 @@
+// src/Redux/Features/dragSlice.js
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
@@ -5,12 +6,16 @@ const initialState = {
   draggingId: null,
   hoveredCard: null,
   activeFeature: null,
+
+  // 🆕 New connect-later list
+  connectLaterList: [],
 };
 
 const dragSlice = createSlice({
   name: "drag",
   initialState,
   reducers: {
+    // ----- Existing Logic -----
     setPosition: (state, action) => {
       const { id, x, y } = action.payload;
       state.positions[id] = {
@@ -57,6 +62,22 @@ const dragSlice = createSlice({
       });
       state.activeFeature = null;
     },
+
+    // ----- 🆕 New Connect Later Logic -----
+    addToConnectLater: (state, action) => {
+      const artist = action.payload;
+      const exists = state.connectLaterList.find((a) => a.id === artist.id);
+      if (!exists) {
+        state.connectLaterList.push(artist);
+      }
+    },
+    removeFromConnectLater: (state, action) => {
+      const artistId = action.payload;
+      state.connectLaterList = state.connectLaterList.filter((a) => a.id !== artistId);
+    },
+    resetConnectLater: (state) => {
+      state.connectLaterList = [];
+    },
   },
 });
 
@@ -69,6 +90,11 @@ export const {
   setBurst,
   resetBurst,
   markSelected,
+
+  // 🆕 New exports
+  addToConnectLater,
+  removeFromConnectLater,
+  resetConnectLater,
 } = dragSlice.actions;
 
 export default dragSlice.reducer;

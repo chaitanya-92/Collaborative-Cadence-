@@ -79,7 +79,7 @@ const Features = () => {
           transform: "translate(-50%, -50%) rotate(90deg)",
           transformOrigin: "center center",
           zIndex: 9999,
-          backgroundColor: "var(--color2)",
+          backgroundColor: "var(--ccnav)",
           overflow: "auto",
           padding: "1rem",
           boxSizing: "border-box",
@@ -92,7 +92,7 @@ const Features = () => {
           width: "100vw",
           height: "100vh",
           zIndex: 9999,
-          backgroundColor: "var(--color2)",
+          backgroundColor: "var(--ccnav)",
           overflow: "auto",
           padding: "1rem",
           boxSizing: "border-box",
@@ -103,7 +103,7 @@ const Features = () => {
   return (
     <section id="features" className="features" ref={sectionRef} style={sectionStyles}>
       {/* Hide title on fullscreen */}
-      {!isFullscreen && <h2>Key Features</h2>}
+      {!isFullscreen && <h2 className="section-title">Key Features</h2>}
 
    
         <Maximize2

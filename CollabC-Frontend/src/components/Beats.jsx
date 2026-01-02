@@ -18,7 +18,7 @@ const Beats = () => {
   return (
     <section className="beats-section">
       <div className="section-header">
-        <h2>Beats</h2>
+        <h2 className="section-title">Beats</h2>
       </div>
       <div className="beat-grid">
         {beats.map((beat) => (

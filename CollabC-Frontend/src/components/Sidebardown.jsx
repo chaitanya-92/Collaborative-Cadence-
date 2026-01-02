@@ -9,7 +9,7 @@ const Sidebardown = () => {
     <>
       {/* Hamburger Button for small devices */}
       <button
-        className="md:hidden p-2 m-2 rounded-lg bg-[var(--color3)] text-[var(--textcolor)]"
+        className="mobile-menu-toggle md:hidden p-2 m-2 rounded-lg bg-[var(--color3)] text-[var(--textcolor)]"
         onClick={() => setIsOpen(!isOpen)}
       >
         <i className="ri-menu-line text-xl"></i>

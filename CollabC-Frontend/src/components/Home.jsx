@@ -6,6 +6,7 @@ import Beats from "./Beats";
 import Lyrics from "./Lryicssec";
 import Features from "./Features";
 import Footer from "./Footer";
+import BrowseArtists from "./Artists";
 
 const Home = () => {
   const containerRef = useRef(null);
@@ -54,6 +55,8 @@ const Home = () => {
       <Hero />
       <hr />
       <Beats />
+      <hr />
+      <BrowseArtists />
       <hr />
       <Lyrics />
       <hr />

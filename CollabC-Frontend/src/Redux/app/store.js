@@ -5,6 +5,7 @@ import dragReducer from "../Features/dragSlice";
 import lyricsReducer from "../Features/lyricsSlice";
 import scrollReducer from "../Features/scrollSlice";
 import beatsReducer from "../Features/beatsSlice";
+import authReducer from "../Features/authSlice";
 
 import {
   persistStore,
@@ -22,7 +23,7 @@ import storage from "redux-persist/lib/storage"; // uses localStorage in web
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["theme", "drag", "lyrics","scroll"], // slices you want to persist
+  whitelist: ["theme", "drag", "lyrics", "scroll", "auth"], // slices you want to persist
 };
 
 // 2️⃣ Combine reducers
@@ -32,6 +33,7 @@ const rootReducer = combineReducers({
   lyrics: lyricsReducer,
   scroll: scrollReducer,
   beats: beatsReducer,
+  auth: authReducer,
 });
 
 // 3️⃣ Wrap rootReducer with persistReducer

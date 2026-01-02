@@ -22,29 +22,62 @@ export default function Model({ open, onClose, title, children, footer, customCl
         className={`
           ${customClass}
           rounded-xl 
-          bg-ccnav 
-          border-2 
-          border-orange-200
-          shadow-lg
-          max-h-[80vh]
+          shadow-2xl
+          max-h-[90vh]
+          sm:max-h-[80vh]
           w-full
+          max-w-[95%]
+          sm:max-w-2xl
           mx-auto
           flex flex-col
+          modal-purple-theme
         `}
+        style={{
+          backgroundColor: 'var(--theme-modal, var(--purple-modal))',
+          border: '2px solid var(--theme-border-light, var(--pink-light))',
+        }}
       >
         {/* ✅ Header */}
-        <ModalHeader className="sticky top-0 bg-ccnav z-10">
-          <h2 className="text-xl font-semibold text-[#DCDCDC]">{title}</h2>
+        <ModalHeader 
+          className="sticky top-0 z-10 flex items-center justify-between p-4 sm:p-6 border-b border-opacity-30"
+          style={{ 
+            borderColor: 'var(--theme-border-light, #E0BBE4)',
+            backgroundColor: 'var(--theme-modal, var(--purple-modal))'
+          }}
+        >
+          <h2 className="text-lg sm:text-2xl font-bold text-white pr-2">{title}</h2>
+          <button
+            onClick={onClose}
+            className="text-white transition-colors text-2xl sm:text-3xl font-bold leading-none flex-shrink-0"
+            style={{ 
+              color: 'var(--textcolor)',
+              '--hover-color': 'var(--theme-accent-light, var(--pink-light))'
+            }}
+            onMouseEnter={(e) => e.target.style.color = 'var(--theme-accent-light, var(--pink-light))'}
+            onMouseLeave={(e) => e.target.style.color = 'var(--textcolor)'}
+            aria-label="Close modal"
+          >
+            ×
+          </button>
         </ModalHeader>
 
         {/* ✅ Body: Scrollable */}
-        <ModalBody className="overflow-y-auto flex-1 p-6 text-[#DCDCDC] text-justify leading-relaxed">
+        <ModalBody 
+          className="overflow-y-auto flex-1 p-4 sm:p-6 text-white leading-relaxed text-sm sm:text-base"
+          style={{ backgroundColor: 'var(--theme-modal, var(--purple-modal))' }}
+        >
           {children}
         </ModalBody>
 
         {/* ✅ Footer */}
         {footer && (
-          <ModalFooter className="sticky bottom-0 bg-ccnav z-10 border-t-2 border-gray-300 p-4">
+          <ModalFooter 
+            className="sticky bottom-0 z-10 border-t border-opacity-30 p-3 sm:p-4 flex justify-center"
+            style={{ 
+              borderColor: 'var(--theme-border-light, #E0BBE4)',
+              backgroundColor: 'var(--theme-modal, var(--purple-modal))'
+            }}
+          >
             {footer}
           </ModalFooter>
         )}

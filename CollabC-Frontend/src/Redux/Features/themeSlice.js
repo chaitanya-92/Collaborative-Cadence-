@@ -37,10 +37,17 @@ const themeSlice = createSlice({
   initialState: { mode: "dark" }, // default, Redux Persist will override if saved
   reducers: {
     toggleTheme: (state) => {
-      state.mode = state.mode === "dark" ? "light" : "dark";
+      // Cycle through: dark (purple) -> light -> green -> dark
+      if (state.mode === "dark") {
+        state.mode = "light";
+      } else if (state.mode === "light") {
+        state.mode = "green";
+      } else {
+        state.mode = "dark";
+      }
     },
     setTheme: (state, action) => {
-      state.mode = action.payload; // "dark" or "light"
+      state.mode = action.payload; // "dark", "light", or "green"
     },
   },
 });

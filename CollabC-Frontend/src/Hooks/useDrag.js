@@ -1,11 +1,13 @@
+// src/Hooks/useDrag.js
 import { useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setPosition, setDraggingId, markSelected } from "../Redux/Features/dragSlice";
 
-const useDrag = (containerRef, id) => {
+const useDrag = (containerRef, id, options = {}) => {
   const ref = useRef(null);
   const dispatch = useDispatch();
   const positions = useSelector((state) => state.drag.positions);
+  const { onDragEnd } = options; // 🆕 Optional drag-end callback
 
   useEffect(() => {
     const element = ref.current;
@@ -21,7 +23,6 @@ const useDrag = (containerRef, id) => {
       const containerRect = container.getBoundingClientRect();
       const elementRect = element.getBoundingClientRect();
 
-      // Offset relative to container
       offsetX = clientX - (elementRect.left - containerRect.left);
       offsetY = clientY - (elementRect.top - containerRect.top);
 
@@ -38,7 +39,7 @@ const useDrag = (containerRef, id) => {
       let newX = clientX - containerRect.left - offsetX;
       let newY = clientY - containerRect.top - offsetY;
 
-      // Clamp inside container (prevent going left/top)
+      // clamp inside container
       newX = Math.max(0, Math.min(newX, containerRect.width - elementRect.width));
       newY = Math.max(0, Math.min(newY, containerRect.height - elementRect.height));
 
@@ -46,6 +47,9 @@ const useDrag = (containerRef, id) => {
     };
 
     const endDrag = () => {
+      if (isDragging && typeof onDragEnd === "function") {
+        onDragEnd({ id, element: ref.current });
+      }
       isDragging = false;
       dispatch(setDraggingId(null));
       document.removeEventListener("mousemove", onMouseMove);
@@ -83,7 +87,7 @@ const useDrag = (containerRef, id) => {
       element.removeEventListener("mousedown", onMouseDown);
       element.removeEventListener("touchstart", onTouchStart);
     };
-  }, [containerRef, positions, id, dispatch]);
+  }, [containerRef, positions, id, dispatch, onDragEnd]);
 
   return { ref, position: positions[id] || { x: 0, y: 0, selected: false } };
 };

@@ -23,14 +23,14 @@ export function NInputBox({
   }, [localValue, debounceTime, onChange]);
 
   return (
-    <div className={`w-full flex items-center bg-color3 rounded-lg ${className}`}>
+    <div className={`w-full flex items-center n-input-box ${className}`}>
       <input
         type="text"
         placeholder={placeholder}
         value={localValue}
         onChange={(e) => setLocalValue(e.target.value)}
         onKeyDown={(e) => onKeyDown && onKeyDown(e)}
-        className="w-full p-6 px-8 bg-color3 rounded-lg placeholder:text-cctxt1 focus:outline-none"
+        className="w-full"
       />
     </div>
   );

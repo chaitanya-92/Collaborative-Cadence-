@@ -5,6 +5,47 @@ import Model from "../Atoms/Model";
 import useHover from "../Hooks/useHover";
 import "./homepage.css";
 
+// Separate component for lyrics item to fix hooks order issue
+const LyricsItemCard = ({ item, onOpenModal, onRemove }) => {
+  const [hoverRef, isHovered] = useHover();
+
+  return (
+    <div
+      ref={hoverRef}
+      className="lyrics-item p-4 rounded-lg bg-[#1e1e1e] text-white"
+      style={{
+        transform: isHovered ? "scale(1.03)" : "scale(1)",
+        boxShadow: isHovered ? "0 8px 15px rgba(0,0,0,0.2)" : "none",
+        transition: "all 0.3s ease",
+      }}
+    >
+      <h3 className="font-semibold text-lg">{item.title}</h3>
+      <p className="italic text-sm">{item.artist}</p>
+      <p className="mt-2 text-gray-300">
+        {item.description.split(" ").slice(0, 15).join(" ")}...
+      </p>
+
+      <div className="flex justify-between mt-4">
+        <button
+          type="button"
+          className={`cta ${isHovered ? "blink" : ""}`}
+          onClick={() => onOpenModal(item)}
+        >
+          Read More {isHovered && <span className="tap-icon">👇</span>}
+        </button>
+
+        <button
+          type="button"
+          className="cta bg-red-600 hover:bg-red-700"
+          onClick={() => onRemove(item.id)}
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const AddLyrics = () => {
   const [openModal, setOpenModal] = useState(false);
   const [currentLyrics, setCurrentLyrics] = useState({});
@@ -49,46 +90,14 @@ const AddLyrics = () => {
         </button>
 
         <div className="lyrics-grid">
-          {lyricsList.map((item) => {
-            const [hoverRef, isHovered] = useHover();
-
-            return (
-              <div
-                key={item.id}
-                ref={hoverRef}
-                className="lyrics-item p-4 rounded-lg bg-[#1e1e1e] text-white"
-                style={{
-                  transform: isHovered ? "scale(1.03)" : "scale(1)",
-                  boxShadow: isHovered ? "0 8px 15px rgba(0,0,0,0.2)" : "none",
-                  transition: "all 0.3s ease",
-                }}
-              >
-                <h3 className="font-semibold text-lg">{item.title}</h3>
-                <p className="italic text-sm">{item.artist}</p>
-                <p className="mt-2 text-gray-300">
-                  {item.description.split(" ").slice(0, 15).join(" ")}...
-                </p>
-
-                <div className="flex justify-between mt-4">
-                  <button
-                    type="button"
-                    className={`cta ${isHovered ? "blink" : ""}`}
-                    onClick={() => handleOpenModal(item)}
-                  >
-                    Read More {isHovered && <span className="tap-icon">👇</span>}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="cta bg-red-600 hover:bg-red-700"
-                    onClick={() => dispatch(removeLyrics(item.id))}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {lyricsList.map((item) => (
+            <LyricsItemCard
+              key={item.id}
+              item={item}
+              onOpenModal={handleOpenModal}
+              onRemove={(id) => dispatch(removeLyrics(id))}
+            />
+          ))}
         </div>
       </div>
 

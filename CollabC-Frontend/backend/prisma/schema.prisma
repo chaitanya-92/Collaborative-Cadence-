@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  password  String
+  name      String
+  role      String     @default("user") // user, artist, producer, admin
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  lyrics    Lyric[]
+  beats     Beat[]
+}
+
+model Artist {
+  id           Int      @id @default(autoincrement())
+  name         String
+  genre        String
+  bio          String?
+  thumbnailUrl String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Beat {
+  id        Int      @id @default(autoincrement())
+  title     String
+  bpm       Int
+  producer  String
+  fileUrl   String?
+  price     Float?
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lyric {
+  id          Int      @id @default(autoincrement())
+  title       String
+  artist      String
+  description String
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

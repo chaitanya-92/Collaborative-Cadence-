@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { toggleTheme } from "../Redux/Features/themeSlice";
+import { logout } from "../Redux/Features/authSlice";
 import {
   Navbar as FlowNavbar,
   NavbarBrand,
@@ -11,126 +12,214 @@ import {
 
 function Navbar() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const mode = useSelector((state) => state.theme.mode);
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
 
-  const [dropdownOpen1, setDropdownOpen1] = useState(false);
-  const [dropdownOpen2, setDropdownOpen2] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
 
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setProfileOpen(false);
+      }
+    };
+
+    if (profileOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [profileOpen]);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate("/login");
+  };
+  
   return (
     <FlowNavbar
-  fluid
-  rounded
-  className="!bg-[var(--ccnav)] !text-[var(--textcolor)] px-6 md:px-20"
->
-  {/* Brand */}
-  <NavbarBrand as={Link} to="/">
-    <span className="self-center whitespace-nowrap text-xl font-semibold">
-      CollabC
-    </span>
-  </NavbarBrand>
-
-  {/* Right section: always visible */}
-  <div className="flex items-center md:order-2 space-x-8">
-    {/* Cart */}
-    <div className="relative">
-      <button onClick={() => setCartOpen(!cartOpen)}>
-        <i className="ri-shopping-cart-line text-2xl"></i>
-      </button>
-      {cartOpen && (
-        <div className="absolute right-0 mt-2 w-64 bg-[var(--color2)] text-[var(--textcolor)] rounded-md shadow-lg py-2 z-50">
-          <h3 className="px-4 py-2 font-semibold border-b border-[var(--color3)]">
-            Your Cart
-          </h3>
-          <div className="px-4 py-2">
-            <p>Item 1: $10</p>
-            <p>Item 2: $20</p>
-            <p>Item 3: $15</p>
-          </div>
-          <div className="border-t border-[var(--color3)] px-4 py-2 text-right">
-            <p className="font-bold">Total: $45</p>
-            <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 mt-2">
-              Checkout
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-
-    {/* Start Selling (only visible on md+) */}
-    <Link to="/SignupArtist" className="hidden md:block">
-      <button className="px-5 py-2 bg-gradient-to-br from-cyan-200 via-blue-300 to-indigo-400 text-black dark:text-white rounded-lg font-medium hover:opacity-90 transition">
-        Start Selling
-      </button>
-    </Link>
-
-    {/* Theme Toggle */}
-    <button
-      onClick={() => dispatch(toggleTheme())}
-      className="w-10 h-10 flex items-center justify-center rounded-full transition-colors hover:opacity-90"
-      style={{
-        backgroundColor: mode === "dark" ? "#fff" : "#000",
-        color: mode === "dark" ? "#000" : "#fff",
-      }}
+      fluid
+      rounded
+      className="navbar !bg-[var(--ccnav)] !text-[var(--textcolor)] md:px-20 px-4 py-3 sticky top-0 z-50 shadow-lg "
+    
     >
-      {mode === "dark" ? (
-        <i className="ri-sun-line text-xl"></i>
-      ) : (
-        <i className="ri-moon-line text-xl"></i>
-      )}
-    </button>
+      {/* Brand */}
+      <NavbarBrand as={Link} to="/" className="navbar-brand flex-shrink-0">
+        <span className="self-center whitespace-nowrap text-xl sm:text-2xl font-bold navbar-logo">
+          Collaborative Cadence
+        </span>
+      </NavbarBrand>
 
-    {/* Mobile toggle button */}
-    <NavbarToggle />
-  </div>
-
-  {/* Collapsible links (right-aligned) */}
-  <NavbarCollapse className="md:order-1 ml-auto">
-    <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-6">
-      <Link to="/" className="hover:opacity-70 py-2 md:py-0">
-        Feed
-      </Link>
-      <Link to="/explore" className="hover:opacity-70 py-2 md:py-0">
-        Explore
-      </Link>
-
-      {/* Services Dropdown */}
-      <div className="relative">
-        <button
-          onClick={() => setDropdownOpen1(!dropdownOpen1)}
-          className="hover:opacity-70 flex items-center gap-1 py-2 md:py-0"
-        >
-          Services <i className="ri-arrow-down-s-line"></i>
-        </button>
-        {dropdownOpen1 && (
-          <div className="absolute mt-2 w-48 bg-[var(--color2)] text-[var(--textcolor)] rounded-md shadow-lg z-50">
-            <a href="#service1" className="block px-4 py-2 hover:bg-[var(--color3)]">Service 1</a>
-            <a href="#service2" className="block px-4 py-2 hover:bg-[var(--color3)]">Service 2</a>
-            <a href="#service3" className="block px-4 py-2 hover:bg-[var(--color3)]">Service 3</a>
+      {/* Right section: always visible */}
+      <div className="flex items-center md:order-2 space-x-2 sm:space-x-4 md:space-x-6 flex-wrap gap-2">
+        {/* User Profile / Auth */}
+        {isAuthenticated && user ? (
+          <div className="relative" ref={profileRef}>
+            <button
+              onClick={() => setProfileOpen(!profileOpen)}
+              className="flex items-center justify-center hover:opacity-70 transition-all p-1 rounded-lg hover:scale-105"
+              style={{
+                background: 'linear-gradient(135deg, var(--theme-gradient-start, var(--purple-gradient-start)) 0%, var(--theme-gradient-end, var(--purple-gradient-end)) 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                minWidth: '36px',
+                minHeight: '36px',
+                width: '36px',
+                height: '36px',
+                boxShadow: '0 2px 8px rgba(141, 69, 213, 0.3)'
+              }}
+              aria-label="User profile menu"
+            >
+              <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+            </button>
+            {profileOpen && (
+              <div 
+                className="absolute right-0 mt-2 w-56 bg-[var(--color2)] text-[var(--textcolor)] rounded-lg shadow-xl py-2 z-50 border animate-fadeIn"
+                style={{
+                  borderColor: 'var(--theme-border-light, rgba(224, 187, 228, 0.3))',
+                  backgroundColor: 'var(--theme-modal, var(--purple-modal))'
+                }}
+              >
+                <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--color3)' }}>
+                  <p className="text-sm font-semibold text-[var(--textcolor)]">{user.name}</p>
+                  <p className="text-xs mt-1" style={{ color: 'var(--textcolor2)' }}>{user.email}</p>
+                  <p 
+                    className="text-xs mt-1 capitalize px-2 py-1 rounded-full inline-block"
+                    style={{ 
+                      color: 'var(--theme-accent-light, var(--pink-light))',
+                      backgroundColor: 'rgba(141, 69, 213, 0.1)'
+                    }}
+                  >
+                    {user.role}
+                  </p>
+                </div>
+                <div className="py-1">
+                  {user.role === "artist" && (
+                    <Link
+                      to="/addlyrics"
+                      className="block px-4 py-2 hover:opacity-80 transition text-[var(--textcolor)]"
+                      style={{ 
+                        backgroundColor: 'transparent'
+                      }}
+                      onClick={() => setProfileOpen(false)}
+                    >
+                      <i className="ri-file-text-line mr-2"></i>My Lyrics
+                    </Link>
+                  )}
+                  {user.role === "producer" && (
+                    <Link
+                      to="/lyricist-dashboard"
+                      className="block px-4 py-2 hover:opacity-80 transition text-[var(--textcolor)]"
+                      style={{ 
+                        backgroundColor: 'transparent'
+                      }}
+                      onClick={() => setProfileOpen(false)}
+                    >
+                      <i className="ri-music-2-line mr-2"></i>My Beats
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full text-left px-4 py-2 hover:opacity-80 transition text-red-400 hover:text-red-300"
+                    style={{ 
+                      backgroundColor: 'transparent'
+                    }}
+                  >
+                    <i className="ri-logout-box-line mr-2"></i>Logout
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex gap-1 sm:gap-2 flex-wrap">
+            <Link to="/login" className="flex-shrink-0">
+              <button className="cta px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm whitespace-nowrap">
+                Sign In
+              </button>
+            </Link>
+            <Link to="/signup" className="flex-shrink-0">
+              <button className="cta px-3 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm whitespace-nowrap">
+                Sign Up
+              </button>
+            </Link>
           </div>
         )}
-      </div>
 
-      {/* Products Dropdown */}
-      <div className="relative">
-        <button
-          onClick={() => setDropdownOpen2(!dropdownOpen2)}
-          className="hover:opacity-70 flex items-center gap-1 py-2 md:py-0"
-        >
-          Products <i className="ri-arrow-down-s-line"></i>
-        </button>
-        {dropdownOpen2 && (
-          <div className="absolute mt-2 w-48 bg-[var(--color2)] text-[var(--textcolor)] rounded-md shadow-lg z-50">
-            <a href="#product1" className="block px-4 py-2 hover:bg-[var(--color3)]">Product 1</a>
-            <a href="#product2" className="block px-4 py-2 hover:bg-[var(--color3)]">Product 2</a>
-            <a href="#product3" className="block px-4 py-2 hover:bg-[var(--color3)]">Product 3</a>
-          </div>
+        {/* Start Selling (only visible on md+) */}
+        {isAuthenticated && (
+          <Link to="/addlyrics" className="hidden md:block flex-shrink-0">
+            <button className="cta px-3 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm whitespace-nowrap">
+              Create Content
+            </button>
+          </Link>
         )}
-      </div>
-    </div>
-  </NavbarCollapse>
-</FlowNavbar>
 
+        {/* Theme Toggle - Cycles through dark (purple), light, green */}
+        <button
+          onClick={() => dispatch(toggleTheme())}
+          className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-colors hover:opacity-90 flex-shrink-0"
+          style={{
+            backgroundColor: mode === "dark" ? "#fff" : mode === "light" ? "#000" : "#22c55e",
+            color: mode === "dark" ? "#000" : mode === "light" ? "#fff" : "#fff",
+          }}
+          aria-label="Toggle theme"
+        >
+          {mode === "dark" ? (
+            <i className="ri-sun-line text-lg sm:text-xl"></i>
+          ) : mode === "light" ? (
+            <i className="ri-leaf-line text-lg sm:text-xl"></i>
+          ) : (
+            <i className="ri-moon-line text-lg sm:text-xl"></i>
+          )}
+        </button>
+
+        {/* Mobile toggle button - Only visible on small devices */}
+        <NavbarToggle className="md:hidden" />
+      </div>
+
+      {/* Collapsible links (right-aligned) */}
+      <NavbarCollapse className="md:order-1 ml-auto">
+        <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-6">
+          {isAuthenticated && (
+            <>
+              <Link to="/feed" className="navbar-link hover:opacity-70 py-2 md:py-0">
+                Feed
+              </Link>
+              <Link to="/explore" className="navbar-link hover:opacity-70 py-2 md:py-0">
+                Explore
+              </Link>
+            </>
+          )}
+
+          {/* Services Link */}
+          <Link
+            to="/services"
+            className="navbar-link hover:opacity-70 py-2 md:py-0"
+          >
+            Services
+          </Link>
+
+          {/* Products Link */}
+          <Link
+            to="/products"
+            className="navbar-link hover:opacity-70 py-2 md:py-0"
+          >
+            Products
+          </Link>
+        </div>
+      </NavbarCollapse>
+    </FlowNavbar>
   );
 }
 

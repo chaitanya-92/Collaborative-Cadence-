@@ -1,4 +1,4 @@
-// src/redux/beatsSlice.js
+// src/Redux/Features/beatsSlice.js
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../api/api';
 
